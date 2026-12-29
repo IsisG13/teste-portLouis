@@ -136,7 +136,7 @@ Erro de validação (400), listando todos os campos com problema:
 }
 ```
 
-Quando o problema é o corpo inteiro (corpo ausente ou PATCH vazio), `campo` vem como `""`. Outros erros: `{ "erro": "Contato não encontrado" }`, `{ "erro": "Rota não encontrada" }`, `{ "erro": "JSON malformado" }` e `{ "erro": "Erro interno do servidor" }`. O 500 nunca expõe detalhes internos; eles vão só para o log.
+Quando o problema é o corpo inteiro (corpo ausente ou PATCH vazio), `campo` vem como `""`. Outros erros: `{ "erro": "Contato não encontrado" }`, `{ "erro": "Rota não encontrada" }`, `{ "erro": "JSON malformado" }`, `{ "erro": "Corpo da requisição muito grande" }` (413, acima de 100 KB), `{ "erro": "Requisição inválida" }` (400 para URL ou compressão inválida, 415 para charset ou compressão não suportados) e `{ "erro": "Erro interno do servidor" }`. O 500 nunca expõe detalhes internos; eles vão só para o log.
 
 ## Testar pelo Postman
 

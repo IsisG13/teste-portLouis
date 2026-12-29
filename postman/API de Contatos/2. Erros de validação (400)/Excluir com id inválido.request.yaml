@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/contatos/0"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 400', () => pm.response.to.have.status(400));
+      pm.test('Formato de erro de validação', () => {
+        const corpo = pm.response.json();
+        pm.expect(corpo.erro).to.eql('Dados inválidos');
+        pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;
+      });
+    language: text/javascript
+order: 13000

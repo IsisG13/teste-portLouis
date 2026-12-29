@@ -1,0 +1,25 @@
+$kind: http-request
+description: |-
+  Cria um contato. Responde **201** com `{ id, nome, telefone }`. O telefone volta só com dígitos.
+
+  O `id` retornado é salvo na variável `contatoId`.
+url: "{{baseUrl}}/contatos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nome": "Isis Guimarães",
+      "telefone": "(75) 99999-8888"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const contato = pm.response.json();
+      pm.collectionVariables.set('contatoId', contato.id);
+      pm.test('Telefone gravado só com dígitos', () => pm.expect(contato.telefone).to.eql('75999998888'));
+    language: text/javascript
+order: 1000

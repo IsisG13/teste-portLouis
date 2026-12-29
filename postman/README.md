@@ -57,6 +57,8 @@ Deixe esse terminal aberto. Para conferir, abra `http://localhost:3000/contatos`
 3. Arraste o arquivo `postman/api-contatos.postman_collection.json` para a janela, ou clique em **files** e selecione-o.
 4. Confirme em **Import**.
 
+> A pasta `postman/API de Contatos/` traz as mesmas requisições em YAML, no formato de arquivos locais do Postman. Para seguir este guia, basta o arquivo `.json`.
+
 A coleção **API de Contatos** aparece na barra lateral, em **Collections**, com três pastas:
 
 | Pasta | O que testa |

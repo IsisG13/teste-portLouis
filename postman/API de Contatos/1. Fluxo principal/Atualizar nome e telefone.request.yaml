@@ -1,0 +1,18 @@
+$kind: http-request
+description: Atualiza os dois campos de uma vez.
+url: "{{baseUrl}}/contatos/{{contatoId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nome": "Maria D'Ávila",
+      "telefone": "11987654321"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

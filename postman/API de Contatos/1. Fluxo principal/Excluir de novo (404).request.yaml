@@ -1,0 +1,11 @@
+$kind: http-request
+description: O contato já foi excluído, então responde **404**.
+url: "{{baseUrl}}/contatos/{{contatoId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 404', () => pm.response.to.have.status(404));
+      pm.test('Mensagem de não encontrado', () => pm.expect(pm.response.json().erro).to.eql('Contato não encontrado'));
+    language: text/javascript
+order: 6000

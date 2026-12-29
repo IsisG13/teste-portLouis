@@ -1,0 +1,25 @@
+$kind: http-request
+description: Lista **todos** os campos com problema em `detalhes`.
+url: "{{baseUrl}}/contatos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nome": "Jo",
+      "telefone": "1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 400', () => pm.response.to.have.status(400));
+      pm.test('Formato de erro de validação', () => {
+        const corpo = pm.response.json();
+        pm.expect(corpo.erro).to.eql('Dados inválidos');
+        pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;
+      });
+      pm.test('Dois campos com erro', () => pm.expect(pm.response.json().detalhes).to.have.lengthOf(2));
+    language: text/javascript
+order: 1000

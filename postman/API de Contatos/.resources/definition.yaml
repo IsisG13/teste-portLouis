@@ -1,0 +1,24 @@
+$kind: collection
+description: |-
+  API REST para criar, listar, atualizar e excluir contatos (Node.js, Express e MySQL).
+
+  ## Como usar
+  1. Suba a API com `docker compose up --build` (fica em `http://localhost:3000`).
+  2. Importe esta coleção no Postman (**Import** → selecione o arquivo).
+  3. Rode a pasta **1. Fluxo principal** em ordem, ou a coleção inteira pelo **Collection Runner**.
+
+  A variável `baseUrl` define o endereço da API. A variável `contatoId` é preenchida automaticamente pela requisição **Criar contato** e usada nas seguintes.
+
+  ## Regras de validação
+  - **nome**: ao menos duas palavras, cada uma com pelo menos 3 letras (acentos contam; apóstrofo e hífen são permitidos). Máximo de 120 caracteres. Espaços extras são removidos.
+  - **telefone**: texto com DDD + 8 ou 9 dígitos. Aceita máscara com espaços, parênteses e hífen; é gravado só com os dígitos.
+  - **id**: inteiro positivo.
+
+  ## Respostas de erro
+  - 400 validação: `{ "erro": "Dados inválidos", "detalhes": [{ "campo", "mensagem" }] }`
+  - 400 JSON malformado: `{ "erro": "JSON malformado" }`
+  - 404: `{ "erro": "Contato não encontrado" }` ou `{ "erro": "Rota não encontrada" }`
+  - 500: `{ "erro": "Erro interno do servidor" }`
+variables:
+  baseUrl: http://localhost:3000
+  contatoId: "1"

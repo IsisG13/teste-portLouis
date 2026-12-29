@@ -1,0 +1,3 @@
+$kind: collection
+description: Rode em ordem. Cria um contato, lista, atualiza, exclui e confirma a exclusão.
+order: 1000

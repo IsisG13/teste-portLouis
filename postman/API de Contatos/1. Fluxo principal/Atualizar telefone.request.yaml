@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Atualização parcial: envie `nome`, `telefone` ou os dois. O campo não enviado mantém o valor anterior. Responde **200** com o contato completo."
+url: "{{baseUrl}}/contatos/{{contatoId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "telefone": "(75) 3221-8888"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      pm.test('Nome mantido e telefone atualizado', () => {
+        const contato = pm.response.json();
+        pm.expect(contato.nome).to.eql('Isis Guimarães');
+        pm.expect(contato.telefone).to.eql('7532218888');
+      });
+    language: text/javascript
+order: 3000
