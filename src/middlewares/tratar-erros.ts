@@ -5,7 +5,6 @@ function jsonMalformado(erro: unknown): boolean {
   return erro instanceof SyntaxError && 'type' in erro && erro.type === 'entity.parse.failed';
 }
 
-// Erros 4xx que o Express gera antes do controller: corpo grande demais, charset ou compressão não suportados, URL inválida.
 function statusDeRequisicaoInvalida(erro: unknown): number | undefined {
   if (!(erro instanceof Error) || !('status' in erro)) return undefined;
   const { status } = erro;
