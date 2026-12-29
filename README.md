@@ -140,7 +140,7 @@ Quando o problema é o corpo inteiro (corpo ausente ou PATCH vazio), `campo` vem
 
 ## Testar pelo Postman
 
-A coleção `postman/api-contatos.postman_collection.json` documenta e testa todas as rotas.
+A coleção `postman/api-contatos.postman_collection.json` documenta e testa todas as rotas. O passo a passo completo, do zero, está em [postman/README.md](postman/README.md).
 
 1. Suba a API com `docker compose up --build`.
 2. No Postman, clique em **Import** e selecione o arquivo da coleção.
