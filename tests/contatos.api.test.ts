@@ -202,6 +202,30 @@ describe('rotas inexistentes', () => {
   });
 });
 
+describe('requisições que o Express recusa', () => {
+  it('responde 413 para corpo acima do limite', async () => {
+    const resposta = await request(app).post('/contatos').send({ ...ISIS, nome: 'a'.repeat(110_000) });
+    expect(resposta.status).toBe(413);
+    expect(resposta.body).toEqual({ erro: 'Corpo da requisição muito grande' });
+  });
+
+  it.each([
+    ['charset não suportado', 415, { 'Content-Type': 'application/json; charset=latin1' }],
+    ['compressão não suportada', 415, { 'Content-Type': 'application/json', 'Content-Encoding': 'xyz' }],
+    ['gzip inválido', 400, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' }],
+  ])('recusa %s com %i', async (_caso, status, cabecalhos) => {
+    const resposta = await request(app).post('/contatos').set(cabecalhos).send(JSON.stringify(ISIS));
+    expect(resposta.status).toBe(status);
+    expect(resposta.body).toEqual({ erro: 'Requisição inválida' });
+  });
+
+  it('responde 400 para id com codificação de URL inválida', async () => {
+    const resposta = await request(app).delete('/contatos/%');
+    expect(resposta.status).toBe(400);
+    expect(resposta.body).toEqual({ erro: 'Requisição inválida' });
+  });
+});
+
 describe('falha inesperada', () => {
   it('responde 500 sem expor detalhes internos', async () => {
     const espiaoConsulta = jest.spyOn(pool, 'execute').mockRejectedValueOnce(new Error('SELECT secreto falhou'));
