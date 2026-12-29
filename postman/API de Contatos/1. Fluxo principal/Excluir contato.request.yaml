@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Exclui o contato. Responde **204 sem corpo**: pelo protocolo HTTP, o 204 não leva mensagem, e o próprio status confirma o sucesso."
+url: "{{baseUrl}}/contatos/{{contatoId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 204', () => pm.response.to.have.status(204));
+      pm.test('Corpo vazio', () => pm.expect(pm.response.text()).to.eql(''));
+    language: text/javascript
+order: 5000

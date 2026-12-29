@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/contatos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nome": "Isis Guimarães",'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 400', () => pm.response.to.have.status(400));
+      pm.test('Mensagem de JSON malformado', () => pm.expect(pm.response.json().erro).to.eql('JSON malformado'));
+    language: text/javascript
+order: 9000
