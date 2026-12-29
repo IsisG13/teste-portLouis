@@ -138,6 +138,18 @@ Erro de validação (400), listando todos os campos com problema:
 
 Quando o problema é o corpo inteiro (corpo ausente ou PATCH vazio), `campo` vem como `""`. Outros erros: `{ "erro": "Contato não encontrado" }`, `{ "erro": "Rota não encontrada" }`, `{ "erro": "JSON malformado" }` e `{ "erro": "Erro interno do servidor" }`. O 500 nunca expõe detalhes internos; eles vão só para o log.
 
+## Testar pelo Postman
+
+A coleção `postman/api-contatos.postman_collection.json` documenta e testa todas as rotas.
+
+1. Suba a API com `docker compose up --build`.
+2. No Postman, clique em **Import** e selecione o arquivo da coleção.
+3. Rode a pasta **1. Fluxo principal** em ordem (criar, listar, atualizar, excluir), ou a coleção inteira pelo **Collection Runner**.
+
+A variável `baseUrl` (padrão `http://localhost:3000`) define o endereço da API, e `contatoId` é preenchida automaticamente ao criar um contato. Cada requisição tem descrição e testes que conferem o status e o corpo da resposta. As pastas **2** e **3** mostram os erros 400 e 404.
+
+Pela linha de comando: `npx newman run postman/api-contatos.postman_collection.json`.
+
 ## Regras de validação
 
 **Nome**: espaços nas pontas são removidos e espaços repetidos viram um só. Exige ao menos duas palavras, cada uma com pelo menos 3 letras (acentos contam; apóstrofo e hífen são permitidos, mas não contam como letra). Máximo de 120 caracteres.

@@ -1,0 +1,936 @@
+{
+  "info": {
+    "name": "API de Contatos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API REST para criar, listar, atualizar e excluir contatos (Node.js, Express e MySQL).\n\n## Como usar\n1. Suba a API com `docker compose up --build` (fica em `http://localhost:3000`).\n2. Importe esta coleção no Postman (**Import** → selecione o arquivo).\n3. Rode a pasta **1. Fluxo principal** em ordem, ou a coleção inteira pelo **Collection Runner**.\n\nA variável `baseUrl` define o endereço da API. A variável `contatoId` é preenchida automaticamente pela requisição **Criar contato** e usada nas seguintes.\n\n## Regras de validação\n- **nome**: ao menos duas palavras, cada uma com pelo menos 3 letras (acentos contam; apóstrofo e hífen são permitidos). Máximo de 120 caracteres. Espaços extras são removidos.\n- **telefone**: texto com DDD + 8 ou 9 dígitos. Aceita máscara com espaços, parênteses e hífen; é gravado só com os dígitos.\n- **id**: inteiro positivo.\n\n## Respostas de erro\n- 400 validação: `{ \"erro\": \"Dados inválidos\", \"detalhes\": [{ \"campo\", \"mensagem\" }] }`\n- 400 JSON malformado: `{ \"erro\": \"JSON malformado\" }`\n- 404: `{ \"erro\": \"Contato não encontrado\" }` ou `{ \"erro\": \"Rota não encontrada\" }`\n- 500: `{ \"erro\": \"Erro interno do servidor\" }`"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "contatoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Fluxo principal",
+      "description": "Rode em ordem. Cria um contato, lista, atualiza, exclui e confirma a exclusão.",
+      "item": [
+        {
+          "name": "Criar contato",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const contato = pm.response.json();",
+                  "pm.collectionVariables.set('contatoId', contato.id);",
+                  "pm.test('Telefone gravado só com dígitos', () => pm.expect(contato.telefone).to.eql('75999998888'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "Cria um contato. Responde **201** com `{ id, nome, telefone }`. O telefone volta só com dígitos.\n\nO `id` retornado é salvo na variável `contatoId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Isis Guimarães\",\n  \"telefone\": \"(75) 99999-8888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar contatos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta é uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "Lista todos os contatos ordenados por `id`. Responde **200**; sem registros, devolve `[]`."
+          }
+        },
+        {
+          "name": "Atualizar telefone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Nome mantido e telefone atualizado', () => {",
+                  "  const contato = pm.response.json();",
+                  "  pm.expect(contato.nome).to.eql('Isis Guimarães');",
+                  "  pm.expect(contato.telefone).to.eql('7532218888');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/{{contatoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "{{contatoId}}"
+              ]
+            },
+            "description": "Atualização parcial: envie `nome`, `telefone` ou os dois. O campo não enviado mantém o valor anterior. Responde **200** com o contato completo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefone\": \"(75) 3221-8888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar nome e telefone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/{{contatoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "{{contatoId}}"
+              ]
+            },
+            "description": "Atualiza os dois campos de uma vez.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria D'Ávila\",\n  \"telefone\": \"11987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir contato",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Corpo vazio', () => pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/{{contatoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "{{contatoId}}"
+              ]
+            },
+            "description": "Exclui o contato. Responde **204 sem corpo**: pelo protocolo HTTP, o 204 não leva mensagem, e o próprio status confirma o sucesso."
+          }
+        },
+        {
+          "name": "Excluir de novo (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensagem de não encontrado', () => pm.expect(pm.response.json().erro).to.eql('Contato não encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/{{contatoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "{{contatoId}}"
+              ]
+            },
+            "description": "O contato já foi excluído, então responde **404**."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Erros de validação (400)",
+      "item": [
+        {
+          "name": "Criar com nome e telefone inválidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Dois campos com erro', () => pm.expect(pm.response.json().detalhes).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "Lista **todos** os campos com problema em `detalhes`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Jo\",\n  \"telefone\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar com palavra curta (Maria da Silva)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "Leitura literal do enunciado: **toda** palavra precisa de 3 letras, então \"da\" invalida o nome.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria da Silva\",\n  \"telefone\": \"75999998888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar com uma palavra só",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Isis\",\n  \"telefone\": \"75999998888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar com números no nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana S1lva\",\n  \"telefone\": \"75999998888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar telefone sem DDD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Isis Guimarães\",\n  \"telefone\": \"99999-8888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar telefone como número JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "O telefone precisa ser enviado como texto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Isis Guimarães\",\n  \"telefone\": 75999998888\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar sem campos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar sem corpo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "description": "Sem corpo, o erro vem com `campo` igual a `\"\"`."
+          }
+        },
+        {
+          "name": "JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem de JSON malformado', () => pm.expect(pm.response.json().erro).to.eql('JSON malformado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Isis Guimarães\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar com corpo vazio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "1"
+              ]
+            },
+            "description": "O PATCH exige ao menos um campo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar com campo nulo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar com id inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "abc"
+              ]
+            },
+            "description": "Ids como `abc`, `0`, `-1` e `1.5` respondem 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Luz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir com id inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato de erro de validação', () => {",
+                  "  const corpo = pm.response.json();",
+                  "  pm.expect(corpo.erro).to.eql('Dados inválidos');",
+                  "  pm.expect(corpo.detalhes).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "0"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Não encontrado (404)",
+      "item": [
+        {
+          "name": "Atualizar contato inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensagem de não encontrado', () => pm.expect(pm.response.json().erro).to.eql('Contato não encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Luz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir contato inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contatos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contatos",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rota inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensagem de rota não encontrada', () => pm.expect(pm.response.json().erro).to.eql('Rota não encontrada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/outra-rota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "outra-rota"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
